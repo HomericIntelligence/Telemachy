@@ -318,11 +318,25 @@ def test_pull_authenticates_before_downloading_the_private_image(
     assert operations.read_text().split() == ["login", "pull"]
 
 
+def test_pull_falls_back_to_the_workflow_token(runner: Runner, tmp_path: Path) -> None:
+    """Dependabot runs get no repository secrets, so GHCR_TOKEN is empty there."""
+    operations = tmp_path / "engine-operations"
+    result = runner.run(
+        "markdownlint",
+        FIXTURE_IMAGE_MISSING="1",
+        FIXTURE_ENGINE_CALLS=str(operations),
+        GITHUB_TOKEN="workflow-credential",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert operations.read_text().split() == ["login", "pull"]
+
+
 def test_required_workflow_declares_the_pull_credential_once() -> None:
     source = (ROOT / ".github" / "workflows" / "_required.yml").read_text()
     workflow = yaml.safe_load(source)
     assert workflow["env"] == {
         "GHCR_TOKEN": "${{ secrets.GHCR_TOKEN }}",
+        "GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}",
         "GHCR_ACTOR": "${{ github.actor }}",
     }
     assert source.count("secrets.GHCR_TOKEN") == 1
