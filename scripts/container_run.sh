@@ -85,14 +85,21 @@ pull_image() {
     if engine_has_image "${image}"; then
         return
     fi
-    if [ -n "${GHCR_TOKEN:-}" ]; then
-        printf '%s\n' "${GHCR_TOKEN}" | "${CONTAINER_ENGINE}" login ghcr.io \
+    # Dependabot-triggered workflows cannot read repository secrets, so
+    # GHCR_TOKEN is always empty on those runs. GITHUB_TOKEN is available for
+    # every event, and reads a private package that grants this repository
+    # access (the workflow grants packages: read), so the same published image
+    # and toolchain serve dependency pull requests too.
+    pull_token="${GHCR_TOKEN:-${GITHUB_TOKEN:-}}"
+    if [ -n "${pull_token}" ]; then
+        printf '%s\n' "${pull_token}" | "${CONTAINER_ENGINE}" login ghcr.io \
             --username "${GHCR_ACTOR:-git}" --password-stdin >/dev/null
     fi
     "${CONTAINER_ENGINE}" pull "${image}" || {
         echo "Could not pull ${image}." >&2
         echo "The package is private because organization policy forbids public" >&2
-        echo "container packages; pulls need GHCR_TOKEN with read:packages." >&2
+        echo "container packages; pulls need GHCR_TOKEN, or GITHUB_TOKEN when the" >&2
+        echo "package grants this repository access, with read:packages." >&2
         exit 1
     }
 }
