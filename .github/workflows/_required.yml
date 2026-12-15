@@ -25,8 +25,12 @@ permissions:
 # publishes; no job installs a toolchain on the runner. The image is a private
 # package because organization policy forbids public container packages, so
 # this credential is declared once here instead of repeated in each job.
+# Dependabot-triggered runs cannot read repository secrets, so GHCR_TOKEN is
+# empty there; GITHUB_TOKEN is passed alongside it as an authenticated
+# fallback that works for every event type.
 env:
   GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GHCR_ACTOR: ${{ github.actor }}
 
 jobs:
