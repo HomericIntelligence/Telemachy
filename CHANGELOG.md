@@ -11,6 +11,8 @@ See `docs/backwards-compat.md`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-18
+
 ### Added
 
 - `scripts/container_run.sh`, the single entry point that runs any command in
