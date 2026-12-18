@@ -28,9 +28,9 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    uses: HomericIntelligence/Proteus/.github/workflows/linux-x86-release.yml@b43810d115ceee97f1f48d5a0e09ea66f2d35f59
+    uses: HomericIntelligence/Proteus/.github/workflows/linux-x86-release.yml@93be140aabf43125aadd76dcf2d1433fa560db98
     with:
-      tooling_ref: b43810d115ceee97f1f48d5a0e09ea66f2d35f59
+      tooling_ref: 93be140aabf43125aadd76dcf2d1433fa560db98
       config_path: .release/linux-x86.json
       publish: false
 
@@ -45,9 +45,35 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    uses: HomericIntelligence/Proteus/.github/workflows/linux-x86-release.yml@b43810d115ceee97f1f48d5a0e09ea66f2d35f59
+    uses: HomericIntelligence/Proteus/.github/workflows/linux-x86-release.yml@93be140aabf43125aadd76dcf2d1433fa560db98
     with:
-      tooling_ref: b43810d115ceee97f1f48d5a0e09ea66f2d35f59
+      tooling_ref: 93be140aabf43125aadd76dcf2d1433fa560db98
       config_path: .release/linux-x86.json
       publish: true
       tag: ${{ github.ref_name }}
+
+  # PyPI Trusted Publishing cannot use a reusable workflow as the publisher, so
+  # this same-repository job consumes the shared workflow's linux-x86-pypi-*
+  # artifacts and publishes them with the repository's existing pypi OIDC trust.
+  publish-pypi:
+    name: publish-pypi
+    needs: [release-linux-x86]
+    if: github.ref_type == 'tag' && needs.release-linux-x86.outputs.has_pypi == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download PyPI distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: linux-x86-pypi-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist/
