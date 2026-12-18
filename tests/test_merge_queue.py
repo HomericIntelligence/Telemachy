@@ -252,11 +252,22 @@ def test_queued_change_runbook_compares_exact_job_and_check_run_names_to_policy(
 
 
 def test_release_publisher_remains_tag_only() -> None:
-    on_block = _on_block(_load_workflow(RELEASE_WORKFLOW))
+    workflow = _load_workflow(RELEASE_WORKFLOW)
+    on_block = _on_block(workflow)
+    jobs = workflow["jobs"]
 
-    assert on_block["push"] == {"tags": ["v*.*.*"]}
-    assert "pull_request" not in on_block
+    assert "v*.*.*" in on_block["push"]["tags"]
     assert "merge_group" not in on_block
+    assert jobs["release-linux-x86"]["if"] == "github.ref_type == 'tag'"
+    assert jobs["release-linux-x86"]["with"]["publish"] is True
+    assert jobs["package-linux-x86"]["if"] == "github.ref_type != 'tag'"
+    assert jobs["package-linux-x86"]["with"]["publish"] is False
+    publishers = [
+        job
+        for job in jobs.values()
+        if isinstance(job, dict) and job.get("with", {}).get("publish") is True
+    ]
+    assert publishers == [jobs["release-linux-x86"]]
 
 
 def _gating_job_ids(workflow: dict[str, Any]) -> set[str]:
