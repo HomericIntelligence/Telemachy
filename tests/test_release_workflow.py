@@ -32,9 +32,11 @@ def test_release_workflow_triggers_on_version_tag() -> None:
 
 def test_release_workflow_has_expected_jobs() -> None:
     data = yaml.safe_load(WF.read_text())
-    assert {"verify-version", "build", "github-release", "pypi-publish"} <= set(
-        data["jobs"].keys()
-    )
+    jobs = data["jobs"]
+
+    assert {"package-linux-x86", "release-linux-x86"} <= set(jobs.keys())
+    assert jobs["package-linux-x86"]["with"]["publish"] is False
+    assert jobs["release-linux-x86"]["with"]["publish"] is True
 
 
 def test_release_workflow_pins_every_action_by_sha() -> None:
