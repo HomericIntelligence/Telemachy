@@ -29,12 +29,15 @@ def release(expected_tag: str | None = None) -> None:
     # A tagged release must have its own section; the dry-run on main may stage
     # the Unreleased block instead.
     headings = f"{re.escape(version)}" if expected_tag is not None else rf"Unreleased|{re.escape(version)}"
-    section = re.search(
+    pattern = re.compile(
         rf"^## \[(?:{headings})\][^\n]*\n(.*?)(?=^## \[|\Z)",
-        Path("CHANGELOG.md").read_text(),
         re.MULTILINE | re.DOTALL,
     )
-    if section is None or not section.group(1).strip():
+    section = next(
+        (match for match in pattern.finditer(Path("CHANGELOG.md").read_text()) if match.group(1).strip()),
+        None,
+    )
+    if section is None:
         raise ValueError("CHANGELOG.md has no non-empty stageable release section")
     print(f"Release dry-run OK: version {version}, stageable changelog; no publish performed.")
 

@@ -32,9 +32,11 @@ def test_release_workflow_triggers_on_version_tag() -> None:
 
 def test_release_workflow_has_expected_jobs() -> None:
     data = yaml.safe_load(WF.read_text())
-    assert {"verify-version", "build", "github-release", "pypi-publish"} <= set(
-        data["jobs"].keys()
-    )
+    jobs = data["jobs"]
+
+    assert {"package-linux-x86", "release-linux-x86"} <= set(jobs.keys())
+    assert jobs["package-linux-x86"]["with"]["publish"] is False
+    assert jobs["release-linux-x86"]["with"]["publish"] is True
 
 
 def test_release_workflow_pins_every_action_by_sha() -> None:
@@ -51,10 +53,18 @@ def test_release_workflow_has_no_continue_on_error() -> None:
 
 
 def test_changelog_extraction_regex_handles_unreleased_block() -> None:
-    # The live CHANGELOG.md is required to have an `## [Unreleased]` heading,
-    # which our regex must locate and extract.
-    body = _extract("Unreleased", CHANGELOG.read_text())
-    assert body is not None and body, "regex failed to extract [Unreleased] block"
+    sample = (
+        "# Changelog\n\n"
+        "## [Unreleased]\n\n### Added\n- pending thing\n\n"
+        "## [0.1.0] - 2026-12-18\n\n### Added\n- shipped thing\n"
+    )
+    body = _extract("Unreleased", sample)
+    assert body is not None and "pending thing" in body, "regex failed to extract [Unreleased] block"
+    assert "shipped thing" not in body
+
+
+def test_changelog_has_dated_release_section() -> None:
+    assert "\n## [0.1.0] - " in CHANGELOG.read_text(), "CHANGELOG must have a dated 0.1.0 section"
 
 
 def test_changelog_extraction_regex_handles_dated_release_heading() -> None:
