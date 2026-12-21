@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "repository": "HomericIntelligence/Telemachy",
+  "description": "Telemachy workflow engine Python package for Linux x86-64",
+  "version": {
+    "tag_pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+    "sources": [
+      {
+        "type": "toml",
+        "path": "pyproject.toml",
+        "key": "project.version"
+      },
+      {
+        "type": "regex",
+        "path": "src/telemachy/__init__.py",
+        "pattern": "(?m)^__version__ = \"([^\"]+)\"$"
+      },
+      {
+        "type": "command",
+        "command": "if [ \"$RELEASE_MODE\" = \"release\" ]; then python3 ci/package_check.py release --tag \"$RELEASE_VERSION\"; else python3 ci/package_check.py release; fi"
+      }
+    ]
+  },
+  "notes": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "name": "python-package",
+      "profile": "python",
+      "runner": "ubuntu-24.04",
+      "timeout_minutes": 20,
+      "python_version": "3.13",
+      "tools": [
+        "uv"
+      ],
+      "build": "uv build --out-dir dist",
+      "smoke": "python3 ci/package_check.py install",
+      "artifacts": [
+        "dist/*.whl",
+        "dist/*.tar.gz"
+      ],
+      "sbom": true,
+      "sbom_path": "src",
+      "publish": [
+        "github",
+        "pypi"
+      ]
+    }
+  ]
+}
