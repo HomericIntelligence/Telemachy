@@ -43,7 +43,7 @@ class AgamemnonClient:
         url: str,
         api_key: str = "",
         host_id: str = "hermes",
-        require_tls: bool = True,
+        require_tls: bool = False,
     ) -> None:
         if require_tls and not url.startswith("https://"):
             raise AgamemnonError(

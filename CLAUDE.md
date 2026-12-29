@@ -108,6 +108,10 @@ ProjectTelemachy/
 - Pydantic v2 models for all structured data.
 - Errors from Agamemnon should raise typed exceptions, not generic ones.
 - Tests use `pytest-asyncio` and mock the `AgamemnonClient` at the boundary.
+- CI enforces a minimum coverage of **75%** via `--cov-fail-under=75` on
+  the `Test (pytest)` step in `.github/workflows/ci.yml`. Measured
+  baseline at the time of the gate's introduction was 78%. Raise the
+  floor in a follow-up PR once coverage rises and stabilises.
 
 ## Agent Guardrails
 
@@ -128,6 +132,10 @@ memory.
   `--no-verify` (it stalls on cold worktrees; document the bypass in the
   PR body).
 - **Never write to `pixi.lock` by hand;** regenerate via `pixi install`.
+- **Always re-run the license audit when adding or major-bumping a
+  runtime dependency.** Update `docs/license-audit.md` in the same
+  PR; re-run `pixi run license-audit` to print the current declared
+  set for cross-checking.
 - **Workflow YAML is a public API** — any change to required fields,
   default values, or schema constraints requires a `MINOR` (additive) or
   `MAJOR` (breaking) version bump per `docs/backwards-compat.md`.
@@ -141,13 +149,18 @@ open an issue describing the conflict before proceeding.
 just run workflows/example.yaml    # execute a workflow
 just plan workflows/example.yaml   # dry-run: print what would be created
 just validate workflows/example.yaml  # validate YAML schema only
-just status <workflow-id>          # show running workflow status
-just list                          # list all workflows
-just cancel <workflow-id>          # cancel a running workflow
 just test                          # run pytest
 just lint                          # ruff check
 just format                        # ruff format
 ```
+
+## Planned Features
+
+`status`, `list`, and `cancel` commands are not yet implemented. They
+require a persistent workflow-state backend (no design selected yet —
+not covered by #92, which scopes NATS event ingestion only). Until a
+state backend lands, query ProjectAgamemnon directly for live agent and
+team status.
 
 ## Environment Variables
 
