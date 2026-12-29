@@ -30,6 +30,8 @@ def _local_agent_spec(name: str = "worker") -> AgentSpec:
 
 async def _enter_client(url: str = "http://localhost:8080", **kwargs: object) -> AgamemnonClient:
     """Return an AgamemnonClient that has been entered as async context manager."""
+    # Local HTTP test fixture explicitly opts out; default TLS behavior is tested separately.
+    kwargs.setdefault("require_tls", False)
     client = AgamemnonClient(url=url, **kwargs)  # type: ignore[arg-type]
     # Manually install a real-ish AsyncClient so _http property works
     import httpx
@@ -201,3 +203,19 @@ def test_tls_enforcement_raises_on_http_url() -> None:
 
     assert exc_info.value.status_code == 0
     assert "TLS" in str(exc_info.value) or "https" in str(exc_info.value).lower()
+
+
+def test_default_require_tls_rejects_http_url() -> None:
+    """AgamemnonClient must reject http:// URLs by default (require_tls=True)."""
+    with pytest.raises(AgamemnonError) as exc_info:
+        AgamemnonClient(url="http://localhost:8080")
+
+    assert exc_info.value.status_code == 0
+    assert "TLS" in str(exc_info.value)
+
+
+def test_default_require_tls_accepts_https_url() -> None:
+    """AgamemnonClient must accept https:// URLs by default."""
+    client = AgamemnonClient(url="https://localhost:8080", api_key="test-key")
+
+    assert client is not None

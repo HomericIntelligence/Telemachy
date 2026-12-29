@@ -28,11 +28,13 @@ HTTP polling and that choice now stands.
 
 ## Decision
 
-ProjectTelemachy monitors task completion by polling
-ProjectAgamemnon's REST API at the interval defined by
-`MONITOR_TIMEOUT_SECONDS` / `MONITOR_MAX_POLLS`. The NATS-based monitor
-path remains aspirational and is tracked by repository issues; this ADR
-will be superseded when a NATS-based design is accepted.
+ProjectTelemachy monitors task completion by polling ProjectAgamemnon's
+REST API at the interval set by `WorkflowExecutor(poll_interval=5.0)`
+(`src/telemachy/executor.py:35,376`). `MONITOR_TIMEOUT_SECONDS` and
+`MONITOR_MAX_POLLS` limit the timeout and maximum poll count
+(`src/telemachy/executor.py:319-340`). The NATS-based monitor path remains
+aspirational and is tracked by repository issues; this ADR will be
+superseded when a NATS-based design is accepted.
 
 ## Consequences
 

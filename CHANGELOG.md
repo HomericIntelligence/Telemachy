@@ -22,19 +22,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
-- `REQUIRE_TLS` env var now defaults to `true` (was `false`). Closes #158.
+- `REQUIRE_TLS` env var and `AgamemnonClient.require_tls` default now `true`
+  (was `false`). Closes #158.
   Telemachy will refuse to construct `AgamemnonClient` against plain `http://`
-  Agamemnon URLs unless the operator explicitly sets `REQUIRE_TLS=false`.
+  Agamemnon URLs unless the operator explicitly sets `REQUIRE_TLS=false` or
+  passes `require_tls=False` to the constructor.
   - Before: missing `REQUIRE_TLS` → silently allowed cleartext HTTP, transmitting
     the Bearer API key in the clear.
   - After: missing `REQUIRE_TLS` → `AgamemnonClient.__init__` raises
     `AgamemnonError` when `AGAMEMNON_URL` starts with `http://`. Set
-    `REQUIRE_TLS=false` in your `.env` to opt back in for local dev — a
-    `WARNING` is emitted at `Settings` construction time.
-
-### Removed
-
-- `NATS_URL` environment variable and `Settings.nats_url` configuration.
-- `nats_url` keyword argument from `AgamemnonClient.__init__`.
-- TLS-scheme validation for `nats://` URLs (no NATS code path remains).
-  NATS event monitoring is tracked under issue #92; closes #40.
+    `REQUIRE_TLS=false` in your `.env` (or pass `require_tls=False`) to opt
+    back in for local dev — a `WARNING` is emitted at `Settings` construction
+    time.
+- Removed the unused NATS configuration surface: `NATS_URL` environment
+  variable, `Settings.nats_url`, and the `nats_url` argument of
+  `AgamemnonClient.__init__`. NATS event monitoring is not implemented;
+  completion monitoring uses HTTP polling. NATS work is tracked under #92;
+  closes #40.
+  - Before: set `NATS_URL=nats://localhost:4222`, read `settings.nats_url`, or
+    pass `nats_url=` to `AgamemnonClient`.
+  - After: remove `NATS_URL` from `.env` and deployments, remove reads of
+    `settings.nats_url`, and remove `nats_url=` from constructor calls. See
+    `docs/migrations/0.2.md`.
