@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import warnings
 from typing import Any
 
 import httpx
@@ -45,7 +44,6 @@ class AgamemnonClient:
         api_key: str = "",
         host_id: str = "hermes",
         require_tls: bool = True,
-        nats_url: str = "",
     ) -> None:
         if require_tls and not url.startswith("https://"):
             raise AgamemnonError(
@@ -53,14 +51,6 @@ class AgamemnonClient:
                 "TLS required (require_tls=True), but AGAMEMNON_URL uses plain HTTP. "
                 "Use https://, set REQUIRE_TLS=false for Settings, or pass "
                 "require_tls=False to AgamemnonClient.",
-            )
-        if nats_url:
-            warnings.warn(
-                "AgamemnonClient(nats_url=...) is deprecated and ignored; "
-                "Telemachy monitors task completion by HTTP polling. NATS "
-                "monitoring is tracked under issue #92. Removal is planned for 0.3.0.",
-                DeprecationWarning,
-                stacklevel=2,
             )
         self._base_url = url.rstrip("/")
         self._host_id = host_id

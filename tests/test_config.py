@@ -62,7 +62,6 @@ def test_env_example_keeps_tls_required_by_default(
     """
     monkeypatch.delenv("AGAMEMNON_URL", raising=False)
     monkeypatch.delenv("REQUIRE_TLS", raising=False)
-    monkeypatch.delenv("NATS_URL", raising=False)
     env_example = Path(__file__).resolve().parents[1] / ".env.example"
 
     settings = Settings(_env_file=env_example)
@@ -76,7 +75,6 @@ def test_env_example_local_opt_in_allows_cleartext(
 ) -> None:
     """Verify the documented local opt-in permits cleartext for local HTTP."""
     monkeypatch.delenv("REQUIRE_TLS", raising=False)
-    monkeypatch.delenv("NATS_URL", raising=False)
     env_example = Path(__file__).resolve().parents[1] / ".env.example"
 
     monkeypatch.setenv("REQUIRE_TLS", "false")
@@ -84,38 +82,3 @@ def test_env_example_local_opt_in_allows_cleartext(
     assert settings.require_tls is False
     client = AgamemnonClient(**settings.client_kwargs())
     assert client is not None
-
-
-def test_nats_url_field_access_emits_deprecation_warning(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Verify that reading Settings.nats_url emits a DeprecationWarning."""
-    monkeypatch.delenv("NATS_URL", raising=False)
-    settings = Settings(_env_file=None)
-
-    with pytest.warns(DeprecationWarning, match="nats_url"):
-        assert settings.nats_url == "nats://localhost:4222"
-
-
-def test_nats_url_env_emits_warning_and_propagates(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Verify that setting NATS_URL logs a warning and remains accepted."""
-    monkeypatch.setenv("NATS_URL", "nats://example:4222")
-    with caplog.at_level(logging.WARNING, logger="telemachy.config"):
-        settings = Settings(_env_file=None)
-
-    assert any("NATS_URL is deprecated" in record.message for record in caplog.records)
-    assert settings.client_kwargs()["nats_url"] == "nats://example:4222"
-
-
-def test_nats_url_default_does_not_warn(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Verify that the default NATS configuration emits no warning."""
-    monkeypatch.delenv("NATS_URL", raising=False)
-    with caplog.at_level(logging.WARNING, logger="telemachy.config"):
-        settings = Settings(_env_file=None)
-
-    assert not any("NATS_URL is deprecated" in record.message for record in caplog.records)
-    assert settings.client_kwargs()["nats_url"] == ""

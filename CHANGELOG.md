@@ -35,11 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     back in for local dev — a `WARNING` is emitted at `Settings` construction
     time.
 
-### Deprecated
+### Removed
 
 - NATS configuration surface: `NATS_URL` environment variable,
   `Settings.nats_url`, and the `nats_url` argument of
-  `AgamemnonClient.__init__`. These settings have no effect because
-  Telemachy monitors completion by HTTP polling. They now emit deprecation
-  warnings and will be removed in 0.3.0. NATS event monitoring remains
-  tracked under #92. Part of #40. See `docs/migrations/0.2.md`.
+  `AgamemnonClient.__init__`. These settings had no effect because
+  Telemachy monitors completion by HTTP polling. NATS event monitoring
+  remains tracked under #92. Part of #40. See `docs/migrations/0.2.md`.

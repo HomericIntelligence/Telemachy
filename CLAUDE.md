@@ -169,7 +169,6 @@ team status.
 | --- | --- | --- |
 | `AGAMEMNON_URL` | `http://localhost:8080` | ProjectAgamemnon base URL |
 | `AGAMEMNON_API_KEY` | `` | API key (if auth enabled) |
-| `NATS_URL` | `nats://localhost:4222` | Deprecated and ignored. Removal is planned for 0.3.0. NATS monitoring is tracked under issue #92. |
 | `WORKFLOWS_DIR` | `workflows` | Directory to search for workflow YAML files |
 | `HOST_ID` | `hermes` | Host identifier embedded in Agamemnon task assignments |
 | `REQUIRE_TLS` | `true` | Reject non-TLS Agamemnon connections when `true` |

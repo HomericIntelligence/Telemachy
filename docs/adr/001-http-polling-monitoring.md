@@ -22,11 +22,9 @@ Two approaches were available:
    already required for provisioning, so no new infrastructure or library
    needs to be wired up.
 
-`CLAUDE.md` describes NATS as planned (issue #92). No active NATS dependency or
-connection path exists in the repo today. `Settings.nats_url`, `NATS_URL`, and
-the `nats_url` client argument are deprecated (warning emitted); they remain
-until removal in 0.3.0. The initial implementation chose
-HTTP polling and that choice now stands.
+`CLAUDE.md` describes NATS as planned (issue #92). No NATS dependency,
+configuration, or connection path exists in the repo today. The initial
+implementation chose HTTP polling and that choice now stands.
 
 ## Decision
 
