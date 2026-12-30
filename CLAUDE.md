@@ -25,7 +25,8 @@ WorkflowExecutor
     ├── AgamemnonClient  →  POST /v1/agents/{id}/start   (start agents)
     ├── AgamemnonClient  →  POST /v1/teams               (create teams)
     ├── AgamemnonClient  →  POST /v1/teams/{id}/tasks    (create tasks)
-    ├── NATS subscriber  →  monitor task completion events  (planned — not yet implemented)
+    ├── AgamemnonClient  →  GET /v1/teams/{id}/tasks     (HTTP polling, current path)
+    ├── NATS subscriber  →  monitor task completion events (future option, issue #92)
     └── AgamemnonClient  →  DELETE /v1/agents/{id}       (teardown)
 ```
 

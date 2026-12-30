@@ -48,8 +48,9 @@ class AgamemnonClient:
         if require_tls and not url.startswith("https://"):
             raise AgamemnonError(
                 0,
-                "TLS required (REQUIRE_TLS=true) but AGAMEMNON_URL uses plain HTTP. "
-                "Use https:// or set REQUIRE_TLS=false.",
+                "TLS required (require_tls=True), but AGAMEMNON_URL uses plain HTTP. "
+                "Use https://, set REQUIRE_TLS=false for Settings, or pass "
+                "require_tls=False to AgamemnonClient.",
             )
         self._base_url = url.rstrip("/")
         self._host_id = host_id

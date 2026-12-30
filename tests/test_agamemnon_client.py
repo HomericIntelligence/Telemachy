@@ -211,7 +211,10 @@ def test_default_require_tls_rejects_http_url() -> None:
         AgamemnonClient(url="http://localhost:8080")
 
     assert exc_info.value.status_code == 0
-    assert "TLS" in str(exc_info.value)
+    message = str(exc_info.value)
+    assert "TLS" in message
+    assert "REQUIRE_TLS=false" in message
+    assert "require_tls=False" in message
 
 
 def test_default_require_tls_accepts_https_url() -> None:
