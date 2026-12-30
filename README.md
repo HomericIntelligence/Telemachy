@@ -15,8 +15,9 @@ No separate agent system is used. All execution is driven exclusively through Pr
 ## Quick Start
 
 ```bash
-# Copy and configure environment. The example sets REQUIRE_TLS=false for
-# local http://localhost; use https:// and REQUIRE_TLS=true remotely.
+# Copy and configure environment. The example keeps TLS enforcement on;
+# uncomment REQUIRE_TLS=false in .env only for local http:// development
+# (a WARNING is logged). Use https:// and REQUIRE_TLS=true for remote use.
 cp .env.example .env
 # Edit .env with your AGAMEMNON_URL and API key
 

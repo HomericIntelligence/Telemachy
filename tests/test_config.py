@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from telemachy.agamemnon_client import AgamemnonClient
+from telemachy.agamemnon_client import AgamemnonClient, AgamemnonError
 from telemachy.config import Settings
 
 
@@ -51,15 +51,35 @@ def test_client_kwargs_propagates_require_tls(
     assert settings.client_kwargs()["require_tls"] is False
 
 
-def test_env_example_creates_client_for_local_http(
+def test_env_example_keeps_tls_required_by_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify that the copied .env.example works with local HTTP."""
+    """Verify the copied .env.example does NOT weaken the TLS default.
+
+    A user who copies the file and runs `just run` must not send the API
+    key in cleartext. The copied example therefore keeps REQUIRE_TLS
+    commented out (the secure default); locals opt in explicitly.
+    """
     monkeypatch.delenv("AGAMEMNON_URL", raising=False)
     monkeypatch.delenv("REQUIRE_TLS", raising=False)
     monkeypatch.delenv("NATS_URL", raising=False)
     env_example = Path(__file__).resolve().parents[1] / ".env.example"
 
+    settings = Settings(_env_file=env_example)
+    assert settings.require_tls is True
+    with pytest.raises(AgamemnonError):
+        AgamemnonClient(**settings.client_kwargs())
+
+
+def test_env_example_local_opt_in_allows_cleartext(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify the documented local opt-in permits cleartext for local HTTP."""
+    monkeypatch.delenv("REQUIRE_TLS", raising=False)
+    monkeypatch.delenv("NATS_URL", raising=False)
+    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+
+    monkeypatch.setenv("REQUIRE_TLS", "false")
     settings = Settings(_env_file=env_example)
     assert settings.require_tls is False
     client = AgamemnonClient(**settings.client_kwargs())
