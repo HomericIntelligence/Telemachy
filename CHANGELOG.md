@@ -34,13 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `REQUIRE_TLS=false` in your `.env` (or pass `require_tls=False`) to opt
     back in for local dev — a `WARNING` is emitted at `Settings` construction
     time.
-- Removed the unused NATS configuration surface: `NATS_URL` environment
-  variable, `Settings.nats_url`, and the `nats_url` argument of
-  `AgamemnonClient.__init__`. NATS event monitoring is not implemented;
-  completion monitoring uses HTTP polling. NATS work is tracked under #92;
-  closes #40.
-  - Before: set `NATS_URL=nats://localhost:4222`, read `settings.nats_url`, or
-    pass `nats_url=` to `AgamemnonClient`.
-  - After: remove `NATS_URL` from `.env` and deployments, remove reads of
-    `settings.nats_url`, and remove `nats_url=` from constructor calls. See
-    `docs/migrations/0.2.md`.
+
+### Deprecated
+
+- NATS configuration surface: `NATS_URL` environment variable,
+  `Settings.nats_url`, and the `nats_url` argument of
+  `AgamemnonClient.__init__`. These settings have no effect because
+  Telemachy monitors completion by HTTP polling. They now emit deprecation
+  warnings and will be removed in 0.3.0. NATS event monitoring remains
+  tracked under #92. Part of #40. See `docs/migrations/0.2.md`.

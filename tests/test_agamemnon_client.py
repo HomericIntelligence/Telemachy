@@ -222,3 +222,15 @@ def test_default_require_tls_accepts_https_url() -> None:
     client = AgamemnonClient(url="https://localhost:8080", api_key="test-key")
 
     assert client is not None
+
+
+def test_nats_url_argument_is_deprecated() -> None:
+    """Verify that passing nats_url emits a DeprecationWarning and still works."""
+    with pytest.warns(DeprecationWarning, match="nats_url"):
+        client = AgamemnonClient(
+            url="https://localhost:8080",
+            api_key="test-key",
+            nats_url="nats://localhost:4222",
+        )
+
+    assert client is not None
