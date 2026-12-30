@@ -1,7 +1,3 @@
-# === Variables ===
-
-AGAMEMNON_URL := env_var_or_default("AGAMEMNON_URL", "http://localhost:8080")
-
 # === Default ===
 
 default:
@@ -11,13 +7,11 @@ default:
 
 # Execute a workflow YAML file
 run WORKFLOW:
-    AGAMEMNON_URL={{AGAMEMNON_URL}} \
-        pixi run python -m telemachy.cli run "{{WORKFLOW}}"
+    pixi run python -m telemachy.cli run "{{WORKFLOW}}"
 
 # Dry-run: show what would be created without executing
 plan WORKFLOW:
-    AGAMEMNON_URL={{AGAMEMNON_URL}} \
-        pixi run python -m telemachy.cli plan "{{WORKFLOW}}"
+    pixi run python -m telemachy.cli plan "{{WORKFLOW}}"
 
 # Validate a workflow YAML without executing
 validate WORKFLOW:

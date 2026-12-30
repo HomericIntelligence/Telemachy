@@ -59,6 +59,16 @@ Before removing or renaming a public surface:
    before removal.
 4. Remove in the next `MAJOR` release (or pre-1.0 `MINOR` release).
 
+## Deprecation policy waivers
+
+A deprecation step may be waived for a specific surface when the surface
+never had an implementation. The waiver must be recorded here and in the
+related migration guide, including the rationale and the migration path.
+
+| Release | Surface | Rationale | Migration path |
+| --- | --- | --- | --- |
+| 0.2.0 | `NATS_URL`, `Settings.nats_url`, `AgamemnonClient(nats_url=...)` | The surface never had an implementation; completion monitoring uses HTTP polling only. | `docs/migrations/0.2.md`; legacy `NATS_URL` in `.env` is ignored with a `WARNING`. |
+
 ## Migration guide template
 
 When a breaking change ships, the `CHANGELOG.md` entry must include:

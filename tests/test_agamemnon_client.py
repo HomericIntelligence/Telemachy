@@ -222,3 +222,12 @@ def test_default_require_tls_accepts_https_url() -> None:
     client = AgamemnonClient(url="https://localhost:8080", api_key="test-key")
 
     assert client is not None
+
+
+def test_nats_url_constructor_argument_removed() -> None:
+    """Passing the removed nats_url argument must raise TypeError."""
+    with pytest.raises(TypeError):
+        AgamemnonClient(  # type: ignore[call-arg]
+            url="https://localhost:8080",
+            nats_url="nats://localhost:4222",
+        )

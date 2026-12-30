@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - NATS configuration surface: `NATS_URL` environment variable,
   `Settings.nats_url`, and the `nats_url` argument of
-  `AgamemnonClient.__init__`. These settings had no effect because
+  `AgamemnonClient.__init__`. The surface had no implementation because
   Telemachy monitors completion by HTTP polling. NATS event monitoring
-  remains tracked under #92. Part of #40. See `docs/migrations/0.2.md`.
+  remains tracked under #92. Part of #40. The deprecation-policy waiver is
+  recorded in `docs/backwards-compat.md`; see `docs/migrations/0.2.md`.
+  - Before: set `NATS_URL=nats://localhost:4222` in `.env`, read
+    `settings.nats_url`, or pass `nats_url=` to `AgamemnonClient`.
+  - After: remove those items. A legacy `NATS_URL` in `.env` is ignored
+    with a `WARNING`; `AgamemnonClient(nats_url=...)` raises `TypeError`.

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -39,6 +40,23 @@ class Settings(BaseSettings):
     monitor_max_polls: int = 7200
     log_level: str = "INFO"
     default_workflow_timeout: float = 7200.0
+
+    @model_validator(mode="before")
+    @classmethod
+    def _ignore_removed_nats_url(cls, data: Any) -> Any:
+        """Ignore a legacy NATS_URL entry and warn instead of raising."""
+        legacy_dotenv = False
+        if isinstance(data, dict):
+            legacy_dotenv = "nats_url" in data or "NATS_URL" in data
+            data.pop("nats_url", None)
+            data.pop("NATS_URL", None)
+        if legacy_dotenv or "NATS_URL" in os.environ:
+            logger.warning(
+                "NATS_URL is no longer supported and is ignored; Telemachy monitors "
+                "task completion by HTTP polling. Remove NATS_URL from .env and the "
+                "environment. See docs/migrations/0.2.md."
+            )
+        return data
 
     @model_validator(mode="after")
     def _warn_if_tls_disabled(self) -> Settings:
