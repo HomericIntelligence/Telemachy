@@ -76,8 +76,10 @@ def test_env_example_local_opt_in_allows_cleartext(
     monkeypatch.delenv("REQUIRE_TLS", raising=False)
     monkeypatch.delenv("NATS_URL", raising=False)
     env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    example_text = env_example.read_text()
+    assert "# REQUIRE_TLS=false" in example_text
     env_copy = tmp_path / ".env"
-    env_copy.write_text(env_example.read_text().replace("# REQUIRE_TLS=false", "REQUIRE_TLS=false"))
+    env_copy.write_text(example_text.replace("# REQUIRE_TLS=false", "REQUIRE_TLS=false"))
 
     settings = Settings(_env_file=env_copy)
     assert settings.require_tls is False
