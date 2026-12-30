@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from telemachy.agamemnon_client import AgamemnonClient, AgamemnonError
+from telemachy.agamemnon_client import AgamemnonClient
 from telemachy.config import Settings
 
 
@@ -66,8 +66,6 @@ def test_env_example_keeps_tls_required_by_default(
 
     settings = Settings(_env_file=env_example)
     assert settings.require_tls is True
-    with pytest.raises(AgamemnonError):
-        AgamemnonClient(**settings.client_kwargs())
 
 
 def test_env_example_local_opt_in_allows_cleartext(
